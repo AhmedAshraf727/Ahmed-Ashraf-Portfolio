@@ -1,0 +1,86 @@
+---
+import { profile } from '../content/profile.ts';
+import { url } from '../lib/url.ts';
+interface Props { lang?: 'en' | 'ar' }
+const ar = Astro.props.lang === 'ar';
+const t = ar
+  ? { h: 'لنبنِ شيئًا يُعتمد عليه', p: 'لديك وظيفة أو مشروع أو سؤال؟ أرسل رسالة هنا أو راسلني مباشرة.', first: 'الاسم الأول', last: 'اسم العائلة', email: 'البريد الإلكتروني', subject: 'الموضوع', msg: 'الرسالة', send: 'إرسال الرسالة', sending: 'جارٍ الإرسال', ok: 'تم إرسال رسالتك. سأردّ عليك على بريدك الإلكتروني.', err: 'تعذّر إرسال الرسالة. حاول مرة أخرى أو راسلني على', cv: 'تحميل السيرة الذاتية (بالإنجليزية)' }
+  : { h: 'Have something that needs building?', p: 'A role, a project or a question: send it here, or email me directly.', first: 'First name', last: 'Last name', email: 'Email', subject: 'Subject', msg: 'Message', send: 'Send message', sending: 'Sending', ok: 'Your message was sent. I’ll reply to your email address.', err: 'Your message wasn’t sent. Try again, or email', cv: 'Download CV' };
+---
+<section id="contact" class="section" aria-labelledby="contact-h">
+  <div class="wrap in">
+    <div class="side">
+      <h2 id="contact-h">{t.h}</h2>
+      <p>{t.p}</p>
+      <ul>
+        <li><a class="link mail" href={`mailto:${profile.email}`} dir="ltr">{profile.email}</a></li>
+        <li><a class="link" href={profile.linkedin}>LinkedIn</a></li>
+        <li><a class="link" href={profile.github}>GitHub</a></li>
+        <li><a class="link" href={url(profile.cvFile)} download>{t.cv}</a></li>
+      </ul>
+    </div>
+    <form data-contact data-service={profile.emailjs.service} data-template={profile.emailjs.template} data-key={profile.emailjs.publicKey} data-sending={t.sending} action={`mailto:${profile.email}`} method="post" enctype="text/plain">
+      <div class="two">
+        <label>{t.first}<input name="first_name" autocomplete="given-name" required maxlength="80" /></label>
+        <label>{t.last}<input name="last_name" autocomplete="family-name" required maxlength="80" /></label>
+      </div>
+      <label>{t.email}<input type="email" name="email" autocomplete="email" required maxlength="160" dir="ltr" /></label>
+      <label>{t.subject}<input name="subject" required maxlength="160" /></label>
+      <label>{t.msg}<textarea name="message" rows="5" required maxlength="4000"></textarea></label>
+      <label class="visually-hidden" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+      <button class="btn btn-main" type="submit">{t.send}</button>
+      <p class="note" role="status" data-ok hidden>{t.ok}</p>
+      <p class="note bad" role="alert" data-err hidden>{t.err} <a href={`mailto:${profile.email}`}>{profile.email}</a></p>
+    </form>
+  </div>
+</section>
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact]');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { service, template, key, sending } = form.dataset;
+    const button = form.querySelector('button')!, label = button.textContent;
+    const ok = form.querySelector<HTMLElement>('[data-ok]')!, err = form.querySelector<HTMLElement>('[data-err]')!;
+    const { website, ...params } = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    ok.hidden = err.hidden = true;
+    if (website) { ok.hidden = false; return; } // Filled in only by bots.
+    button.disabled = true;
+    button.textContent = sending!;
+    try {
+      const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ service_id: service, template_id: template, user_id: key, template_params: params }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset();
+      ok.hidden = false;
+    } catch {
+      err.hidden = false;
+    } finally {
+      button.disabled = false;
+      button.textContent = label;
+    }
+  });
+</script>
+<style>
+  section { background: var(--ground-raised); }
+  .in { display: grid; gap: 3rem; }
+  .side { display: grid; gap: 1.2rem; align-content: start; }
+  .side ul { display: grid; gap: 0.3rem; justify-items: start; margin-top: 0.6rem; }
+  .side .link { display: inline-block; padding-block: 0.35rem; }
+  .mail { font: 600 var(--t-3) var(--display); overflow-wrap: anywhere; }
+  form { display: grid; gap: 1.1rem; }
+  .two { display: grid; gap: 1.1rem; }
+  label { display: grid; gap: 0.35rem; font-weight: 600; min-width: 0; }
+  input, textarea { width: 100%; font-weight: 400; background: var(--ground); border: 1.5px solid var(--line); border-radius: 10px; padding: 0.75rem 0.95rem; transition: border-color 0.2s; }
+  textarea { resize: vertical; }
+  input:hover, textarea:hover { border-color: var(--ink-soft); }
+  input:focus, textarea:focus { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 0; }
+  form .btn { justify-self: start; min-width: 11rem; }
+  .note { font-weight: 600; color: var(--accent); }
+  .bad { color: var(--held); }
+  @media (min-width: 40rem) { .two { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 62rem) { .in { grid-template-columns: 1fr 1.1fr; gap: 6rem; } }
+</style>

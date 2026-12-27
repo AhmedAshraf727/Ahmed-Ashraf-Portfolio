@@ -1,0 +1,97 @@
+---
+import { certificates } from '../content/certificates.ts';
+import { education, roles } from '../content/experience.ts';
+import { monthYear, range, toYear } from '../lib/dates.ts';
+
+// The chart: one time axis, with overlapping entries pushed to their own lane.
+const now = new Date();
+const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+const from = 2020.5;
+const to = Math.max(2027, Math.ceil(toYear(today, 'end')));
+const at = (y: number) => ((y - from) / (to - from)) * 100;
+const lanes: number[] = [];
+const bars = [education, ...[...roles].reverse()].map((r) => {
+  const a = toYear(r.start), b = toYear(r.end ?? today, 'end');
+  let lane = lanes.findIndex((end) => end <= a + 0.001);
+  if (lane < 0) lane = lanes.length;
+  lanes[lane] = b;
+  return { ...r, left: at(a), width: at(b) - at(a), lane };
+});
+const certs = certificates.filter((c) => c.main);
+const years = Array.from({ length: Math.floor(to) - 2021 }, (_, i) => 2021 + i);
+const work = roles.filter((r) => r.kind === 'work');
+const training = roles.filter((r) => r.kind === 'training');
+---
+<section id="experience" class="section" aria-labelledby="exp-h">
+  <div class="wrap">
+    <h2 id="exp-h" class="rise">Experience</h2>
+    <div class="chart draw" style={`--lanes:${lanes.length}`}>
+      <div class="plot" role="img" aria-label="Career chart from 2020 to today. The same entries are listed below.">
+        {years.map((y) => <span class="yr" style={`left:${at(y)}%`}>{y}</span>)}
+        {bars.map((b, i) => (
+          <span class:list={['span', b.kind]}
+            style={`left:${b.left}%;width:${b.width}%;top:${b.lane * 1.9 + 2.4}rem;--d:${i * 0.08}s`}
+            data-name={`${b.title}, ${b.org}, ${range(b.start, b.end)}`}><span class="b"></span></span>
+        ))}
+        {certs.map((c) => <span class="dot" style={`left:${at(toYear(c.date))}%`} data-name={`${c.title}, ${c.issuer}, ${monthYear(c.date)}`}></span>)}
+      </div>
+      <p class="read" data-read data-default="Point at a bar or a dot to see what it is." aria-hidden="true">Point at a bar or a dot to see what it is.</p>
+      <ul class="key"><li class="study">Degree</li><li class="training">Internships and training</li><li class="work">Work</li><li class="cert">Main certificates</li></ul>
+    </div>
+
+    {work.map((r) => (
+      <article id={r.id} class="job main">
+        <header><h3>{r.title}</h3><p>{r.org}</p><p class="soft">{range(r.start, r.end)}{r.mode && <><br />{r.mode}</>}</p></header>
+        <div><ul>{r.points.map((p) => <li>{p}</li>)}</ul>{r.stack && <p class="stack">{r.stack.map((s) => <span>{s}</span>)}</p>}</div>
+      </article>
+    ))}
+    <h3 class="sub">Internships and training</h3>
+    {training.map((r) => (
+      <article id={r.id} class="job">
+        <header><h4>{r.title}</h4><p>{r.org}</p><p class="soft">{range(r.start, r.end)}</p></header>
+        <div><ul>{r.points.map((p) => <li>{p}</li>)}</ul>{r.stack && <p class="stack">{r.stack.map((s) => <span>{s}</span>)}</p>}</div>
+      </article>
+    ))}
+  </div>
+</section>
+<script>
+  const read = document.querySelector<HTMLElement>('[data-read]');
+  document.querySelectorAll<HTMLElement>('.plot [data-name]').forEach((a) => {
+    const show = () => { if (read) read.textContent = a.dataset.name!; };
+    const hide = () => { if (read) read.textContent = read.dataset.default!; };
+    a.addEventListener('pointerenter', show);
+    a.addEventListener('pointerleave', hide);
+  });
+</script>
+<style>
+  section { background: var(--ground-deep); }
+  .chart { margin-block: 2.5rem 3.5rem; }
+  .plot { position: relative; height: calc(var(--lanes) * 1.9rem + 5rem); }
+  .yr { position: absolute; top: 0; bottom: 0; border-inline-start: 1px solid var(--line); padding-inline-start: 0.4rem; font-size: var(--t-small); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .span { position: absolute; height: 1.9rem; min-width: 10px; padding-block: 0.3rem; }
+  .span .b { display: block; height: 100%; border-radius: 6px; background: var(--c-experience); transform-origin: 0 0; transition: box-shadow 0.2s; }
+  .span.study .b { background: var(--c-learning); }
+  .span.training .b { background: color-mix(in srgb, var(--c-experience) 14%, var(--ground-deep)); box-shadow: inset 0 0 0 1.5px var(--c-experience); }
+  .span:hover .b { box-shadow: 0 0 0 2px var(--ground-deep), 0 0 0 4px var(--lit); }
+  .dot { position: absolute; bottom: 0.4rem; width: 1.75rem; height: 1.75rem; margin-inline-start: -0.875rem; display: grid; place-items: center; }
+  .dot::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--c-learning); box-shadow: 0 0 0 2px var(--ground-deep); transition: background-color 0.2s, scale 0.2s; }
+  .dot:hover::before { background: var(--lit); scale: 1.3; }
+  .read { min-height: 1.6em; margin-top: 1rem; font-weight: 500; }
+  .key { display: flex; flex-wrap: wrap; gap: 0.3rem 1.6rem; margin-top: 0.4rem; color: var(--ink-soft); font-size: var(--t-small); }
+  .key li::before { content: ''; display: inline-block; width: 0.8rem; height: 0.8rem; margin-inline-end: 0.5rem; border-radius: 3px; background: var(--c-experience); vertical-align: -0.05em; }
+  .key .study::before { background: var(--c-learning); }
+  .key .cert::before { background: var(--c-learning); border-radius: 50%; }
+  .key .training::before { background: color-mix(in srgb, var(--c-experience) 14%, var(--ground-deep)); box-shadow: inset 0 0 0 1.5px var(--c-experience); }
+  @media (hover: none) { .read { display: none; } }
+
+  .job { display: grid; gap: 1rem 4rem; padding-block: 2rem; border-top: 1px solid var(--line); scroll-margin-top: calc(var(--header) + 1rem); }
+  .job:target header h3, .job:target header h4 { color: var(--lit); }
+  .job h4 { letter-spacing: -0.01em; font: 600 var(--t-3) / 1.3 var(--display); }
+  .job header p:first-of-type { font-weight: 600; margin-top: 0.3rem; }
+  .job ul { display: grid; gap: 0.6rem; max-width: 68ch; }
+  .job li { padding-inline-start: 1.3rem; position: relative; }
+  .job li::before { content: ''; position: absolute; inset-inline-start: 0; top: 0.68em; width: 7px; height: 2px; background: var(--c-experience); }
+  .job .stack { margin-top: 1rem; }
+  .sub { margin-block: 3rem 1.5rem; }
+  @media (min-width: 62rem) { .job { grid-template-columns: 1fr 2.2fr; } }
+</style>

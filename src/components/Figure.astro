@@ -1,0 +1,33 @@
+---
+import type { FigureName } from '../content/types.ts';
+import Matrix from './figures/Matrix.astro';
+import Pacip from './figures/Pacip.astro';
+import Rag from './figures/Rag.astro';
+import Report from './figures/Report.astro';
+import Scores from './figures/Scores.astro';
+interface Props { name: FigureName }
+const Chosen = { pacip: Pacip, rag: Rag, scores: Scores, matrix: Matrix, report: Report }[Astro.props.name];
+---
+<Chosen />
+<script>
+  // Figures draw themselves once, the first time they are seen.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('play'); io.unobserve(e.target); }
+    }), { threshold: 0.35 });
+    document.querySelectorAll('.draw').forEach((el) => { el.classList.add('armed'); io.observe(el); });
+  }
+</script>
+<style is:global>
+  .draw.armed:not(.play) :is(.out, .near, .cell, .td, .hit, .miss) { opacity: 0; }
+  .draw.armed:not(.play) .flow { stroke-dashoffset: 1; }
+  .draw.armed:not(.play) .b { scale: 0 1; }
+  .draw.play .flow { animation: fig-line 0.7s var(--d) var(--ease) backwards; }
+  .draw.play .b { animation: fig-bar 0.9s var(--d) var(--ease) backwards; }
+  .draw.play .out { animation: fig-type 0.4s var(--d) linear backwards; }
+  .draw.play :is(.near, .cell, .td, .hit, .miss) { animation: fig-in 0.4s var(--d) ease backwards; }
+  @keyframes fig-line { from { stroke-dashoffset: 1; } }
+  @keyframes fig-bar { from { scale: 0 1; } }
+  @keyframes fig-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes fig-in { from { opacity: 0; } }
+</style>

@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url.ts';
+---
+<Base title="Page not found, Ahmed Ashraf" description="This page does not exist." noindex>
+  <section class="wrap"><h1>Nothing at this address</h1><p>The page may have moved when the site was rebuilt.</p><p><a class="btn btn-main" href={url()}>Go to the home page</a> <a class="btn" href={url('#work')}>View projects</a></p></section>
+</Base>
+<style>
+  section { min-height: 78svh; display: grid; align-content: center; gap: 1.4rem; }
+  h1 { font-size: var(--t-1); }
+</style>

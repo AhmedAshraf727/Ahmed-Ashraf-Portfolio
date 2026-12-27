@@ -1,0 +1,113 @@
+---
+import { profile } from '../content/profile.ts';
+import { url } from '../lib/url.ts';
+import Mark from './Mark.astro';
+interface Props { lang: 'en' | 'ar'; translated: boolean }
+const { lang } = Astro.props;
+const ar = lang === 'ar';
+const home = ar ? url('ar/') : url('');
+const nav = ar
+  ? [['work', 'المشاريع'], ['about', 'نبذة'], ['experience', 'الخبرة'], ['skills', 'المهارات'], ['contact', 'تواصل']]
+  : [['work', 'Work'], ['about', 'About'], ['experience', 'Experience'], ['skills', 'Skills'], ['credentials', 'Credentials'], ['contact', 'Contact']];
+const cv = url(profile.cvFile);
+const t = ar
+  ? { nav: 'التنقل الرئيسي', home: 'أحمد أشرف، الصفحة الرئيسية', cv: 'السيرة الذاتية', theme: 'تبديل المظهر: فاتح أو داكن', light: 'فاتح', dark: 'داكن', menu: 'القائمة', close: 'إغلاق', other: 'English' }
+  : { nav: 'Main', home: 'Ahmed Ashraf, home', cv: 'Download CV', theme: 'Switch between dark and light', light: 'Light', dark: 'Dark', menu: 'Menu', close: 'Close', other: 'عربي' };
+const otherHref = ar ? url('') : url('ar/');
+---
+<header class="head">
+  <div class="bar wrap">
+    <a class="brand" href={home} aria-label={t.home}><Mark /></a>
+    <nav class="links" aria-label={t.nav}>
+      {nav.map(([id, label]) => <a href={`${home}#${id}`} data-nav={id}>{label}</a>)}
+    </nav>
+    <div class="tools">
+      <a class="lang" href={otherHref} lang={ar ? 'en' : 'ar'} hreflang={ar ? 'en' : 'ar'}>{t.other}</a>
+      <button class="theme" type="button" data-theme-toggle aria-label={t.theme}>
+        <svg class="sun" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor" /><path d="M10 1.6v2.2M10 16.2v2.2M1.6 10h2.2M16.2 10h2.2M4.1 4.1l1.5 1.5M14.4 14.4l1.5 1.5M4.1 15.9l1.5-1.5M14.4 5.6l1.5-1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+        <svg class="moon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.8 12.2A7.3 7.3 0 0 1 7.8 3.2a7.3 7.3 0 1 0 9 9Z" fill="currentColor" /></svg>
+        <span class="to-light">{t.light}</span><span class="to-dark">{t.dark}</span>
+      </button>
+      <a class="btn cv" href={cv} download>{t.cv}</a>
+      <button class="btn menu-btn" type="button" data-menu-open aria-haspopup="dialog">{t.menu}</button>
+    </div>
+  </div>
+</header>
+<dialog class="menu" data-menu aria-label={t.menu}>
+  <div class="menu-top"><Mark /><button class="btn" type="button" data-menu-close>{t.close}</button></div>
+  <nav aria-label={t.nav}>{nav.map(([id, label], i) => <a href={`${home}#${id}`} style={`--i:${i}`}>{label}</a>)}</nav>
+  <div class="menu-foot"><a class="btn btn-main" href={cv} download>{t.cv}</a><a class="btn" href={otherHref} lang={ar ? 'en' : 'ar'}>{t.other}</a></div>
+</dialog>
+<script>
+  const root = document.documentElement;
+  // Kept apart from the page, which changes a frame later, so quick presses all count.
+  let theme = root.dataset.theme;
+  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+    const next = theme === 'light' ? 'dark' : 'light';
+    theme = next;
+    const apply = () => {
+      root.dataset.theme = next;
+      document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = next === 'light' ? '#ffffff' : '#0a0a0a';
+      window.dispatchEvent(new Event('themechange'));
+    };
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (document.startViewTransition && !calm) document.startViewTransition(apply).ready.catch(() => {}); // a newer press skips the fade
+    else apply();
+    try { localStorage.setItem('aa-theme', next); } catch {}
+  });
+
+  const menu = document.querySelector<HTMLDialogElement>('[data-menu]')!;
+  document.querySelector('[data-menu-open]')?.addEventListener('click', () => menu.showModal());
+  menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a, [data-menu-close]')) menu.close(); });
+  matchMedia('(min-width: 62rem)').addEventListener('change', () => menu.close());
+
+  // Marks the section being read.
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-nav]')].map((a) => [a.dataset.nav!, a]));
+  const seen = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const link = links.get(e.target.id);
+      if (e.isIntersecting) link?.setAttribute('aria-current', 'true');
+      else link?.removeAttribute('aria-current');
+    }
+  }, { rootMargin: '-45% 0px -54% 0px' });
+  document.querySelectorAll('main section[id]').forEach((s) => seen.observe(s));
+</script>
+<style>
+  .head { position: sticky; top: 0; z-index: 20; height: var(--header); margin-bottom: calc(var(--header) * -1); background: color-mix(in srgb, var(--ground) 86%, transparent); backdrop-filter: blur(14px); view-transition-name: header; }
+  .bar { height: 100%; display: flex; align-items: center; gap: 1.5rem; }
+  .brand { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-inline-start: -0.3rem; }
+  .links { display: none; gap: 0.2rem; margin-inline: auto; }
+  .links a { position: relative; padding: 0.6rem 0.85rem; text-decoration: none; font-weight: 500; font-size: 1rem; color: var(--ink-soft); transition: color 0.2s; }
+  .links a::after { content: ''; position: absolute; inset-inline: 0.85rem; bottom: 0.35rem; height: 2px; background: var(--accent); scale: 0 1; transform-origin: 0 0; transition: scale 0.35s var(--ease); }
+  .links a:hover, .links a[aria-current] { color: var(--ink); }
+  .links a[aria-current]::after { scale: 1 1; }
+  .tools { display: flex; align-items: center; gap: 0.35rem; margin-inline-start: auto; }
+  .lang { min-width: 2.75rem; min-height: 2.75rem; padding-inline: 0.6rem; display: grid; place-items: center; text-decoration: none; font-weight: 600; font-family: var(--display); }
+  .lang:hover { text-decoration: underline; }
+  /* Shows the theme a press will switch to. */
+  .theme { min-width: 2.75rem; height: 2.75rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border: 1.5px solid var(--line); border-radius: 10px; background: none; font-weight: 600; transition: background-color 0.25s, border-color 0.25s, color 0.25s; }
+  .theme:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .theme span, .moon { display: none; }
+  :global([data-theme='light']) .sun { display: none; }
+  :global([data-theme='light']) .moon { display: block; }
+  @media (min-width: 76rem) {
+    .theme { padding-inline: 0.85rem; }
+    .theme .to-light { display: inline; }
+    :global([data-theme='light']) .theme .to-light { display: none; }
+    :global([data-theme='light']) .theme .to-dark { display: inline; }
+  }
+  .btn { min-height: 2.75rem; padding-block: 0.4rem; margin-inline-start: 0.4rem; }
+  .cv { display: none; }
+  @media (min-width: 40rem) { .cv { display: inline-flex; } }
+  @media (min-width: 62rem) { .links { display: flex; } .tools { margin-inline-start: 0; } .menu-btn { display: none; } }
+
+  .menu { width: 100%; max-width: none; height: 100dvh; max-height: none; border: 0; padding: 0 var(--gutter) 2rem; background: var(--ground-deep); color: var(--ink); }
+  .menu[open] { display: flex; flex-direction: column; }
+  .menu-top { height: var(--header); display: flex; align-items: center; justify-content: space-between; }
+  .menu nav { margin-block: auto; display: grid; }
+  .menu nav a { font: 600 clamp(2rem, 10vw, 3rem) / 1.1 var(--display); letter-spacing: -0.02em; padding-block: 0.7rem; text-decoration: none; }
+  .menu[open] nav a { animation: item 0.5s var(--ease) both; animation-delay: calc(var(--i) * 45ms); }
+  @keyframes item { from { opacity: 0; transform: translateY(1.2rem); } }
+  .menu-foot { display: flex; gap: 0.5rem; }
+  .menu-foot .btn { flex: 1; margin: 0; min-height: 3.1rem; }
+</style>

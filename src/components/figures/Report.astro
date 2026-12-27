@@ -1,0 +1,27 @@
+---
+/** The problem the PDF engine solves: unjoined, reversed Arabic becomes readable. */
+---
+<svg class="draw" viewBox="0 0 700 300" role="img" aria-label="Diagram: the Arabic word for report shown as separate reversed letters, then joined and in the right order on a finished PDF page.">
+  <g class="raw" direction="ltr">
+    {[...'ريرقت'].map((c, i) => <g style={`--d:${i * 0.07}s`} class="cell"><rect x={20 + i * 54} y="118" width="46" height="58" rx="9" /><text x={43 + i * 54} y="156" text-anchor="middle">{c}</text></g>)}
+  </g>
+  <text class="cap" x="151" y="210" text-anchor="middle">As stored</text>
+  <path class="flow" pathLength="1" style="--d:.5s" d="M304 147H402m-10-9 10 9-10 9" />
+  <rect class="page" x="424" y="12" width="222" height="276" rx="12" />
+  <text class="word" x="624" y="72" direction="rtl">تقرير</text>
+  {[180, 150, 170].map((w, i) => <rect class="ln" x={624 - w} y={96 + i * 20} width={w} height="8" rx="4" />)}
+  {[0, 1, 2, 3].map((r) => [0, 1, 2].map((c) => <rect class:list={['td', { th: r === 0 }]} style={`--d:${0.9 + r * 0.08}s`} x={446 + c * 60} y={170 + r * 25} width="57" height="22" rx="3" />))}
+</svg>
+<style>
+  svg { width: 100%; height: auto; }
+  .cell rect { fill: none; stroke: var(--held); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .cell text { font: 600 26px var(--display); fill: var(--ink); }
+  .cap { font: 500 15px var(--body); fill: var(--ink-soft); }
+  .flow { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+  .page { fill: var(--ground); stroke: var(--line); stroke-width: 1.5; }
+  .word { font: 700 38px var(--display); fill: var(--ink); }
+  .ln { fill: var(--ink-soft); opacity: 0.4; }
+  .td { fill: color-mix(in srgb, var(--accent) 16%, transparent); }
+  .td.th { fill: var(--accent); }
+  @media (max-width: 40rem) { .cap { font-size: 22px; } }
+</style>

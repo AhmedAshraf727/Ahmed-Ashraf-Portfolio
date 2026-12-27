@@ -1,0 +1,99 @@
+---
+import '@fontsource-variable/cairo/wght.css';
+import { Image } from 'astro:assets';
+import portrait from '../../assets/portrait.png';
+import Contact from '../../components/Contact.astro';
+import Figure from '../../components/Figure.astro';
+import { ar } from '../../content/ar.ts';
+import { certificates } from '../../content/certificates.ts';
+import { profile } from '../../content/profile.ts';
+import { skillGroups } from '../../content/skills.ts';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url.ts';
+---
+<Base lang="ar" title={ar.title} description={ar.description} translated>
+  <div class="ar">
+    <section class="wrap hero">
+      <div>
+        <h1>{ar.first} {ar.last}</h1>
+        <p class="role">{ar.role}</p>
+        <p class="lead soft">{ar.intro}</p>
+        <div class="cta"><a class="btn btn-main" href="#work">{ar.viewWork}</a><a class="btn" href="#contact">{ar.contact}</a><a class="btn" href={url(profile.cvFile)} download>{ar.cv}</a></div>
+      </div>
+      <div class="photo"><Image src={portrait} alt="صورة أحمد أشرف" widths={[360, 560, 760, 1024]} sizes="(min-width: 62rem) 42vw, 92vw" quality={72} loading="eager" fetchpriority="high" /></div>
+    </section>
+
+    <section id="work" class="deep"><div class="wrap section two">
+      <div>
+        <h2>{ar.workTitle}</h2>
+        <p class="soft top">{ar.workLead}</p>
+        <ol class="steps">{ar.steps.map(([n, t]) => <li><h3>{n}</h3><p class="soft">{t}</p></li>)}</ol>
+        <ul class="facts">{ar.facts.map((f) => <li>{f}</li>)}</ul>
+        <a class="btn btn-main" href={url('work/pacip/')} hreflang="en">دراسة حالة PACIP (بالإنجليزية)</a>
+      </div>
+      <div dir="ltr"><Figure name="pacip" /></div>
+    </div></section>
+
+    <section class="wrap section">
+      <h2>{ar.moreTitle}</h2><p class="soft top">{ar.caseNote}</p>
+      <ul class="rows">{ar.projects.map((p) => <li><a href={url(`work/${p.slug}/`)} hreflang="en"><h3>{p.title}</h3><p class="soft">{p.text}</p></a></li>)}</ul>
+    </section>
+
+    <section id="about" class="deep"><div class="wrap section two">
+      <h2>{ar.aboutTitle}</h2>
+      <div class="prose">{ar.about.map((p) => <p>{p}</p>)}<dl>{ar.languages.map(([l, v]) => <div><dt>{l}</dt><dd class="soft">{v}</dd></div>)}</dl></div>
+    </div></section>
+
+    <section id="experience" class="wrap section">
+      <h2>{ar.expTitle}</h2>
+      <ul class="rows exp">{[...ar.roles, ar.degree].map(([r, o, d]) => <li><div><h3>{r}</h3><p><bdi>{o}</bdi></p><p class="soft">{d}</p></div></li>)}</ul>
+    </section>
+
+    <section id="skills" class="deep"><div class="wrap section">
+      <h2>{ar.skillsTitle}</h2>
+      <div class="skills">{skillGroups.map((g, i) => <div><h3>{ar.groups[i]}</h3><p class="stack" dir="ltr">{g.skills.map((s) => <span>{s.name}</span>)}</p></div>)}</div>
+      <h2 class="certs">{ar.certTitle}</h2>
+      <ul class="clist">{certificates.filter((c) => c.main).map((c) => <li><a class="link" dir="ltr" lang="en" href={c.href} target="_blank" rel="noopener">{c.title}, {c.issuer}</a><span class="visually-hidden"> ({ar.newTab})</span></li>)}</ul>
+    </div></section>
+    <Contact lang="ar" />
+  </div>
+</Base>
+<style is:global>
+  html[lang='ar'] { --body: 'Cairo Variable', 'Segoe UI', sans-serif; }
+  html[lang='ar'] :is(h1, h2, h3, .role) { letter-spacing: 0 !important; line-height: 1.35; }
+</style>
+<style>
+  .hero { display: grid; gap: 2.5rem; align-items: center; padding-top: calc(var(--header) + 2.5rem); padding-bottom: 4rem; }
+  h1 { font-size: clamp(3.2rem, 1.5rem + 7vw, 7.5rem); font-weight: 700; line-height: 1.15 !important; }
+  .role { font: 500 var(--t-2) / 1.5 var(--display); margin-top: 1rem; }
+  .lead { font-size: var(--t-3); line-height: 1.8; max-width: 46ch; margin-top: 0.8rem; }
+  .cta { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; }
+  .photo { background: #1c1c1c; border-radius: 20px; overflow: clip; }
+  .photo :global(img) { width: 100%; mix-blend-mode: screen; }
+  .deep { background: var(--ground-deep); }
+  h2 { font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3.3rem); }
+  h3 { font-size: var(--t-3); }
+  .top { margin-top: 1rem; max-width: 56ch; }
+  .two { display: grid; gap: 3rem; align-items: center; }
+  .steps { display: grid; gap: 1.1rem; margin-block: 2rem; padding-inline-start: 1.5rem; border-inline-start: 3px solid var(--accent); }
+  .facts { display: grid; gap: 0.5rem; margin-bottom: 2rem; font-weight: 600; }
+  .rows { margin-top: 2rem; border-bottom: 1px solid var(--line); }
+  .rows li > * { display: grid; gap: 0.3rem 3rem; padding-block: 1.4rem; border-top: 1px solid var(--line); text-decoration: none; }
+  .rows a h3 { transition: color 0.2s; }
+  .rows a:hover h3 { text-decoration: underline; text-underline-offset: 0.35em; }
+  .prose { display: grid; gap: 1.2rem; }
+  dl { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; }
+  dt { font-weight: 700; } dd { margin: 0; }
+  .skills { display: grid; gap: 2rem 4rem; margin-top: 2rem; }
+  .skills .stack { justify-content: flex-end; margin-top: 0.4rem; }
+  .certs { margin-top: 4rem; }
+  .clist { display: grid; gap: 0.5rem; margin-top: 1.5rem; }
+  .clist a { display: inline-block; padding-block: 0.3rem; }
+  @media (min-width: 62rem) {
+    .hero { grid-template-columns: 1.15fr 1fr; min-height: calc(100svh - 2rem); }
+    .two { grid-template-columns: 1fr 1fr; gap: 5rem; }
+    .rows li > * { grid-template-columns: 1fr 1.6fr; }
+    .rows.exp li > * { grid-template-columns: 1.3fr 1fr 1fr; }
+    .skills { grid-template-columns: 1fr 1fr; }
+  }
+</style>

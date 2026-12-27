@@ -1,0 +1,186 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Figure from '../../components/Figure.astro';
+import { projects } from '../../content/projects.ts';
+import { diseaseScores } from '../../content/scores.ts';
+import { profile } from '../../content/profile.ts';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url.ts';
+
+export function getStaticPaths() {
+  return projects.map((project, i) => ({ params: { slug: project.slug }, props: { project, next: projects[(i + 1) % projects.length] } }));
+}
+const { project: p, next } = Astro.props;
+const images = import.meta.glob<{ default: ImageMetadata }>('../../assets/projects/*.png', { eager: true });
+const media = (p.media ?? []).map((m) => ({ ...m, img: images[`../../assets/projects/${m.src}.png`].default }));
+const schema = {
+  '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.title, description: p.summary,
+  author: { '@type': 'Person', name: profile.name, url: new URL(url(), Astro.site).href }, keywords: p.stack.join(', '),
+};
+const chart = p.figure === 'scores' || p.figure === 'matrix';
+---
+<Base title={`${p.title}, case study by ${profile.name}`} description={p.summary} schema={schema}>
+  <article>
+    <header class="wrap top">
+      <a class="link back" href={url('#work')}>All projects</a>
+      <h1>{p.title}</h1>
+      <div class="lead"><p class="sum">{p.summary}</p>
+      <dl>
+        <div><dt>Role</dt><dd>{p.role}</dd></div>
+        <div><dt>Context</dt><dd>{p.context}</dd></div>
+        {p.period && <div><dt>When</dt><dd>{p.period}</dd></div>}
+        {p.links.length === 1 && <div><dt>Code</dt><dd><a class="link" href={p.links[0].href}>{p.links[0].label}</a></dd></div>}
+      </dl></div>
+    </header>
+
+    <div class="show"><div class:list={['wrap', { chart, tall: p.figure === 'pacip' }]}><Figure name={p.figure} />
+      {p.figure === 'scores' && <p class="cap">Accuracy of each saved model on held-back test data, from the notebooks in the repository.</p>}
+      {p.figure === 'pacip' && <p class="cap">An illustration of the pipeline. The dish and the held item are examples.</p>}
+    </div></div>
+
+    <div class="wrap body">
+      <section class="pair">
+        <div><h2>The problem</h2><p>{p.problem}</p></div>
+        <div><h2>The solution</h2><p>{p.solution}</p></div>
+      </section>
+
+      <section class="split" id="role">
+        <h2>What I did</h2>
+        <ul class="list">{p.contributions.map((c) => <li>{c}</li>)}</ul>
+      </section>
+
+      <section id="system">
+        <h2>How it works</h2>
+        <ol class="flow" style={`--n:${p.architecture.length}`}>
+          {p.architecture.map((s, i) => <li style={`--i:${i}`}><h3>{s.name}</h3><p>{s.detail}</p></li>)}
+        </ol>
+      </section>
+
+      <section id="decisions">
+        <h2>Decisions that shaped it</h2>
+        <div class="dec">{p.decisions.map((d) => <div><h3>{d.title}</h3><p>{d.text}</p></div>)}</div>
+      </section>
+
+      {p.results && (
+        <section class="split" id="results">
+          <h2>Results</h2>
+          <ul class="res">{p.results.map((r) => <li>{r}</li>)}</ul>
+        </section>
+      )}
+
+      {p.figure === 'scores' && (
+        <section class="split">
+          <h2>The six models</h2>
+          <div class="scroll" tabindex="0" role="region" aria-label="Model results table"><table>
+            <thead><tr><th scope="col">Predicts</th><th scope="col">Model</th><th scope="col">Records</th><th scope="col">Test accuracy</th></tr></thead>
+            <tbody>{diseaseScores.map((s) => <tr><th scope="row">{s.name}</th><td>{s.model}</td><td>{s.records}</td><td>{s.accuracy.toFixed(1)}%</td></tr>)}</tbody>
+          </table></div>
+        </section>
+      )}
+
+      {p.limits && (
+        <section class="split">
+          <h2>Reading these numbers</h2>
+          <ul class="list">{p.limits.map((l) => <li>{l}</li>)}</ul>
+        </section>
+      )}
+
+      {media.length > 0 && (
+        <section>
+          <h2>{p.slug === 'disease-prediction' ? 'Inside the app and the notebooks' : 'From the notebooks'}</h2>
+          <div class="media">{media.map((m) => <figure><Image src={m.img} alt={m.alt} widths={[420, 700, 1100]} sizes="(min-width: 62rem) 45vw, 92vw" quality={75} /><figcaption>{m.caption}</figcaption></figure>)}</div>
+        </section>
+      )}
+
+      <section class="split">
+        <h2>Built with</h2>
+        <p class="stack big">{p.stack.map((s) => <span>{s}</span>)}</p>
+      </section>
+
+      {p.links.length > 1 && (
+        <section class="split"><h2>Code</h2><ul class="codes">{p.links.map((l) => <li><a class="link" href={l.href}>{l.label}</a></li>)}</ul></section>
+      )}
+    </div>
+
+    <nav class="next" aria-label="Next project"><a class="wrap" href={url(`work/${next.slug}/`)}><span>Next project</span><strong>{next.title}</strong></a></nav>
+    <p class="wrap end">Want to talk about work like this? <a class="link" href={url('#contact')}>Contact me</a></p>
+  </article>
+</Base>
+<style>
+  .top { padding-top: calc(var(--header) + clamp(2rem, 6vw, 5rem)); padding-bottom: clamp(2.5rem, 5vw, 4rem); }
+  .back { display: inline-block; padding-block: 0.4rem; margin-bottom: 1.2rem; }
+  h1 { font-size: clamp(2.5rem, 1.2rem + 5.4vw, 6rem); max-width: 16ch; line-height: 1; letter-spacing: -0.04em; font-weight: 700; }
+  .sum { font-size: var(--t-2); line-height: 1.35; max-width: 36ch; margin-top: 1.5rem; color: var(--ink-soft); }
+  dl { display: flex; flex-wrap: wrap; gap: 1rem 3.5rem; margin-top: 2.2rem; }
+  dt { color: var(--ink-soft); font-size: var(--t-small); }
+  dd { margin: 0; font-weight: 600; }
+  .show { background: var(--ground-deep); padding-block: clamp(2rem, 6vw, 5rem); }
+  .show > div { max-width: 62rem; }
+  .show > .tall { max-width: 48rem; }
+  .show > .chart { max-width: 50rem; }
+  .cap { color: var(--ink-soft); font-size: var(--t-small); margin-top: 1.6rem; text-align: center; }
+  .body { padding-block: var(--section); display: grid; gap: clamp(4rem, 8vw, 7rem); }
+  .body section { scroll-margin-top: calc(var(--header) + 1.5rem); min-width: 0; }
+  h2 { font-size: clamp(1.7rem, 1.3rem + 1.4vw, 2.6rem); }
+  .pair { display: grid; gap: 2.5rem; }
+  .pair p { margin-top: 1rem; font-size: var(--t-3); line-height: 1.55; max-width: 48ch; }
+  .split { display: grid; gap: 1.5rem 4rem; }
+  .split > * { min-width: 0; }
+  .list { display: grid; gap: 0.9rem; max-width: 62ch; font-size: var(--t-3); line-height: 1.5; }
+  .list li { position: relative; padding-inline-start: 1.6rem; }
+  .list li::before { content: ''; position: absolute; left: 0; top: 0.68em; width: 9px; height: 2px; background: var(--accent); }
+
+  .flow { display: grid; margin-top: 2rem; }
+  .flow li { position: relative; padding: 0 0 2rem 2.4rem; }
+  .flow li::before { content: ''; position: absolute; left: 0; top: 0.2rem; width: 18px; height: 18px; border-radius: 50%; background: var(--ground); border: 4px solid var(--accent); z-index: 1; }
+  .flow li:not(:last-child)::after { content: ''; position: absolute; left: 8px; top: 1.2rem; bottom: -0.2rem; width: 2px; background: var(--accent); transform-origin: 50% 0; }
+  .flow h3 { font-size: var(--t-3); margin-bottom: 0.3rem; }
+  .flow p { color: var(--ink-soft); }
+  .dec { display: grid; gap: 2rem 4rem; margin-top: 2rem; }
+  .dec h3 { font-size: var(--t-3); line-height: 1.3; }
+  .dec p { margin-top: 0.4rem; max-width: 52ch; color: var(--ink-soft); }
+  .res { display: grid; }
+  .res li { font: 600 var(--t-2) / 1.25 var(--display); letter-spacing: -0.015em; padding-block: 1.1rem; border-top: 1px solid var(--line); }
+  .res li:last-child { border-bottom: 1px solid var(--line); }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 32rem; }
+  thead th { color: var(--ink-soft); font-weight: 500; font-size: var(--t-small); }
+  th, td { text-align: start; padding: 0.8rem 1rem 0.8rem 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  tbody th { font-weight: 600; }
+  .media { display: grid; gap: 2rem; margin-top: 2rem; }
+  figure :global(img) { width: 100%; border-radius: 14px; background: #fff; }
+  figcaption { margin-top: 0.7rem; color: var(--ink-soft); font-size: var(--t-small); }
+  .stack.big { font-size: var(--t-3); gap: 0.4rem 1.8rem; color: var(--ink); align-content: start; }
+  .codes { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; font-size: var(--t-3); }
+  .next { background: var(--accent); color: var(--on-accent); }
+  .next a { display: grid; gap: 0.4rem; padding-block: clamp(2.5rem, 6vw, 5rem); text-decoration: none; }
+  .next strong { font: 700 var(--t-1) / 1.05 var(--display); letter-spacing: -0.03em; transition: translate 0.45s var(--ease); }
+  .next a:hover strong { translate: 1rem 0; }
+  .next a:focus-visible { outline-color: var(--on-accent); outline-offset: -8px; }
+  .end { padding-block: 3rem; }
+
+  @media (min-width: 62rem) {
+    .lead { display: grid; grid-template-columns: 1.5fr 1fr; gap: 5rem; align-items: end; }
+    .lead dl { display: grid; gap: 0.9rem; }
+    .lead dl > div { display: grid; grid-template-columns: 6rem 1fr; }
+    .pair { grid-template-columns: 1fr 1fr; gap: 5rem; }
+    .split { grid-template-columns: 1fr 2fr; }
+    .flow { grid-template-columns: repeat(var(--n), 1fr); }
+    .flow li { padding: 2.2rem 1.6rem 0 0; }
+    .flow li::before { top: 0; }
+    .flow li:not(:last-child)::after { left: 18px; right: 0; top: 8px; bottom: auto; width: auto; height: 2px; transform-origin: 0 50%; }
+    .dec { grid-template-columns: 1fr 1fr; }
+    .media { grid-template-columns: 1fr 1fr; align-items: start; }
+    .media figure:nth-child(3):last-child { grid-column: span 2; max-width: 60rem; }
+  }
+  /* The pipeline draws itself along the reading direction as it enters. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .flow { view-timeline: --flow; }
+      .flow li::after { animation: grow linear both; animation-timeline: --flow; animation-range: entry calc(20% + var(--i) * 14%) entry calc(50% + var(--i) * 14%); }
+      @keyframes grow { from { scale: 1 0; } }
+      @media (min-width: 62rem) { .flow li::after { animation-name: grow-x; } @keyframes grow-x { from { scale: 0 1; } } }
+    }
+  }
+</style>

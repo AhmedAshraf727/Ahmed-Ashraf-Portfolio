@@ -1,0 +1,37 @@
+---
+/** A question lands near the passages that answer it, and they feed the reply. */
+const lines = [150, 128, 158, 110, 146, 160, 120, 152, 96];
+const hot = [2, 5, 7];
+const dots = [[300, 60], [338, 96], [286, 122], [372, 52], [404, 88], [322, 214], [296, 178], [410, 196], [392, 238], [342, 252], [278, 236], [418, 142]];
+const near = [[346, 140], [374, 158], [348, 178]];
+---
+<svg class="draw" viewBox="0 0 700 300" role="img" aria-label="Diagram: three passages of a document become points in a vector space, sit closest to the question, and are passed to the language model that writes the answer.">
+  <rect class="page" x="10" y="14" width="196" height="272" rx="12" />
+  {lines.map((w, i) => <rect class:list={['ln', { hot: hot.includes(i) }]} x="28" y={40 + i * 26} width={w} height="9" rx="4.5" />)}
+  {near.map((p, i) => <path class="flow" pathLength="1" style={`--d:${0.2 + i * 0.12}s`} d={`M${32 + lines[hot[i]]} ${44 + hot[i] * 26}C250 ${44 + hot[i] * 26} 280 ${p[1]} ${p[0] - 9} ${p[1]}`} />)}
+  {dots.map(([x, y]) => <circle class="far" cx={x} cy={y} r="5" />)}
+  <circle class="ring" cx="358" cy="159" r="42" />
+  {near.map(([x, y], i) => <circle class="near" style={`--d:${0.7 + i * 0.1}s`} cx={x} cy={y} r="7.5" />)}
+  <rect class="q" x="352" y="153" width="11" height="11" transform="rotate(45 357.5 158.5)" />
+  <text x="358" y="286" text-anchor="middle">Nearest passages</text>
+  <path class="flow" pathLength="1" style="--d:1s" d="M401 159C450 159 450 150 486 150" />
+  <rect class="ans" x="488" y="72" width="202" height="156" rx="16" />
+  <text class="h" x="510" y="106">Answer</text>
+  {[156, 140, 160, 92].map((w, i) => <rect class="out" style={`--d:${1.4 + i * 0.16}s`} x="510" y={126 + i * 23} width={w} height="9" rx="4.5" />)}
+</svg>
+<style>
+  svg { width: 100%; height: auto; }
+  text { font: 500 15px var(--body); fill: var(--ink-soft); }
+  .h { font: 600 18px var(--display); fill: var(--ink); }
+  .page, .ans { fill: var(--ground); stroke: var(--line); stroke-width: 1.5; }
+  .ans { stroke: var(--accent); }
+  .ln { fill: var(--ink-soft); opacity: 0.35; }
+  .ln.hot { fill: var(--lit); opacity: 1; }
+  .far { fill: var(--c-learning); opacity: 0.65; }
+  .near { fill: var(--lit); }
+  .ring { fill: color-mix(in srgb, var(--lit) 12%, transparent); stroke: var(--lit); stroke-dasharray: 3 5; }
+  .q { fill: var(--ink); }
+  .flow { fill: none; stroke: var(--lit); stroke-width: 2; stroke-dasharray: 1; }
+  .out { fill: var(--accent); }
+  @media (max-width: 40rem) { text { font-size: 21px; } .h { font-size: 24px; } }
+</style>

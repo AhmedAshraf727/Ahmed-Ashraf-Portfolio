@@ -1,0 +1,126 @@
+@import '@fontsource-variable/kufam/wght.css';
+@import '@fontsource-variable/hanken-grotesk/wght.css';
+
+/* ---------- Tokens. See DESIGN_SYSTEM.md ---------- */
+:root {
+  color-scheme: dark;
+  --ground: #0a0a0a;
+  --ground-raised: #191919;
+  --ground-deep: #121212;
+  --line: #3a3a3a;
+  --ink: #f7f7f7;
+  --ink-soft: #b4b4b4;
+  --accent: #ffffff;
+  --on-accent: #0a0a0a;
+  --lit: #ffd166;
+
+  /* Data shades. They differ in lightness only, so colour vision never matters */
+  --c-project: #f2f2f2;
+  --c-experience: #a6a6a6;
+  --c-learning: #6f6f6f;
+  --held: #ff8a6b;
+
+  --display: 'Kufam Variable', 'Segoe UI', sans-serif;
+  --body: 'Hanken Grotesk Variable', 'Segoe UI', sans-serif;
+
+  --t-hero: clamp(3.4rem, 1.2rem + 9.2vw, 9.2rem);
+  --t-1: clamp(2.2rem, 1.4rem + 3.2vw, 4.2rem);
+  --t-2: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  --t-3: clamp(1.15rem, 1.08rem + 0.35vw, 1.35rem);
+  --t-body: clamp(1.03rem, 1rem + 0.2vw, 1.14rem);
+  --t-small: 0.95rem;
+
+  --gutter: clamp(1.15rem, 4.5vw, 4.5rem);
+  --section: clamp(5rem, 11vw, 10rem);
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --header: 4.5rem;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --ground: #ffffff;
+  --ground-raised: #f1f1f1;
+  --ground-deep: #f7f7f7;
+  --line: #cfcfcf;
+  --ink: #0a0a0a;
+  --ink-soft: #555555;
+  --accent: #0a0a0a;
+  --on-accent: #ffffff;
+  --lit: #a35c00;
+  --c-project: #141414;
+  --c-experience: #5e5e5e;
+  --c-learning: #8a8a8a;
+  --held: #b8371a;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header) + 1rem); -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 var(--t-body) / 1.6 var(--body);
+  overflow-x: clip;
+  transition: background-color 0.4s, color 0.4s;
+}
+img, svg, canvas { display: block; max-width: 100%; }
+img { height: auto; }
+ul, ol { padding: 0; list-style: none; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; }
+h2 { font-size: var(--t-1); }
+h3 { font-size: var(--t-2); line-height: 1.2; letter-spacing: -0.015em; }
+p { text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+:focus-visible { outline: 3px solid var(--lit); outline-offset: 3px; border-radius: 4px; }
+::selection { background: var(--accent); color: var(--on-accent); }
+
+/* ---------- Shared pieces ---------- */
+.wrap { padding-inline: var(--gutter); max-width: 100rem; margin-inline: auto; }
+.section { padding-block: var(--section); }
+.soft { color: var(--ink-soft); }
+.measure { max-width: 62ch; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; inset: 0.75rem auto auto 0.75rem; z-index: 100; background: var(--accent); color: var(--on-accent); padding: 0.7rem 1.1rem; border-radius: 10px; transform: translateY(-200%); }
+.skip:focus { transform: none; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem;
+  min-height: 3rem; padding: 0.6rem 1.35rem;
+  border: 1.5px solid var(--line); border-radius: 10px; background: transparent;
+  font-weight: 600; text-decoration: none; white-space: nowrap;
+  transition: background-color 0.25s, border-color 0.25s, color 0.25s;
+}
+.btn:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.btn:active { scale: 0.98; }
+.btn-main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn-main:hover { background: color-mix(in srgb, var(--accent) 82%, var(--ink)); }
+.btn[disabled] { opacity: 0.6; cursor: progress; }
+
+.link { font-weight: 600; text-decoration-color: color-mix(in srgb, var(--accent) 60%, transparent); transition: text-decoration-color 0.2s, color 0.2s; }
+.link:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+
+.stack { display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; color: var(--ink-soft); font-size: var(--t-small); }
+
+/* Section titles rise into place as they enter, where the browser supports it */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    @keyframes rise { from { transform: translateY(2.2rem); clip-path: inset(0 0 60% 0); } to { transform: none; clip-path: inset(-10% -5% -20% -5%); } }
+  }
+}
+
+/* Pages hand over to each other without JavaScript */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 0.22s ease both vt-out; }
+::view-transition-new(root) { animation: 0.4s var(--ease) both vt-in; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

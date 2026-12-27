@@ -1,0 +1,21 @@
+---
+import { petMatrix as m } from '../../content/scores.ts';
+const f = (n: number) => n.toLocaleString('en-US');
+---
+<table class="draw">
+  <caption>Predictions on 5,000 test photos</caption>
+  <thead><tr><td></td><th scope="col">Said cat</th><th scope="col">Said dog</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Was cat</th><td class="hit" style="--d:0s">{f(m.catAsCat)}</td><td class="miss" style="--d:.1s">{m.catAsDog}</td></tr>
+    <tr><th scope="row">Was dog</th><td class="miss" style="--d:.1s">{m.dogAsCat}</td><td class="hit" style="--d:.2s">{f(m.dogAsDog)}</td></tr>
+  </tbody>
+</table>
+<style>
+  table { width: 100%; max-width: 26rem; border-spacing: 4px; table-layout: fixed; margin-inline: auto; }
+  caption { caption-side: bottom; color: var(--ink-soft); font-size: var(--t-small); padding-top: 0.7rem; }
+  th { font-weight: 500; font-size: var(--t-small); color: var(--ink-soft); padding: 0.3rem; }
+  tbody td { height: 6.4rem; text-align: center; border-radius: 10px; font: 600 clamp(1.4rem, 3vw, 2rem) var(--display); }
+  .hit { background: var(--c-project); color: #0a0a0a; }
+  :global([data-theme='light']) .hit { color: #fff; }
+  .miss { background: color-mix(in srgb, var(--c-project) 14%, transparent); }
+</style>

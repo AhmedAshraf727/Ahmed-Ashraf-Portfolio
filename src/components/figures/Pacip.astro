@@ -1,0 +1,76 @@
+---
+/**
+ * How a menu item becomes a published comparison. Static by default, showing
+ * the finished state. On the home page, src/scripts/pipeline.ts plays it.
+ */
+const apps = [
+  { id: 'j', name: 'Jahez', dish: 'شاورما دجاج', x: 20, hot: 1 },
+  { id: 'h', name: 'HungerStation', dish: 'Chicken shawarma', x: 220, hot: 2 },
+  { id: 'k', name: 'Keeta', dish: 'Shawarma, chicken', x: 420, hot: 0 },
+];
+const widths = [[92, 0, 70, 104], [78, 100, 0, 64], [0, 88, 106, 74]];
+const rowY = (r: number) => 74 + r * 42;
+---
+<svg class="pacip" viewBox="0 0 620 560" role="img" aria-label="Diagram: menus from Jahez, HungerStation and Keeta are captured and checked. One item that fails the check is held back. The same dish is matched across all three apps and published as one comparison.">
+  {apps.map((a, i) => (
+    <g data-app={a.id}>
+      <rect class="phone" x={a.x} y="8" width="180" height="248" rx="16" />
+      <text class="app" x={a.x + 16} y="42">{a.name}</text>
+      {[0, 1, 2, 3].map((r) => r === a.hot ? null : (
+        <g data-row class:list={[{ bad: i === 2 && r === 2 }]}>
+          <rect class="row" x={a.x + 10} y={rowY(r) - 16} width="160" height="34" rx="8" />
+          <rect class="bar" x={a.x + 22} y={rowY(r) - 3} width={widths[i][r]} height="8" rx="4" />
+          {i === 2 && r === 2
+            ? <g data-mark class="flag"><circle cx={a.x + 152} cy={rowY(r) + 1} r="8" /><path d={`M${a.x + 152} ${rowY(r) - 4}v5.5m0 3v.6`} /></g>
+            : <path data-mark class="tick" d={`m${a.x + 147} ${rowY(r) + 1} 4 4 7-8`} />}
+        </g>
+      ))}
+      <rect class="scan" data-scan x={a.x + 4} y="52" width="172" height="3" rx="1.5" />
+    </g>
+  ))}
+  <text class="held" data-held x="522" y="282">Held back</text>
+
+  <g data-links>{apps.map((a) => <path class="link" d={`M${a.x + 90} ${rowY(a.hot) + 18}V300Q${a.x + 90} 330 310 330V352`} pathLength="1" />)}</g>
+
+  {apps.map((a, i) => (
+    <g data-dish={i}>
+      <rect class="hot" x={a.x + 10} y={rowY(a.hot) - 16} width="160" height="34" rx="8" />
+      <text class="dish" x={a.x + 90} y={rowY(a.hot) + 6} text-anchor="middle">{a.dish}</text>
+    </g>
+  ))}
+
+  <g data-card>
+    <rect class="card" x="110" y="352" width="400" height="200" rx="18" />
+    <text class="title" x="134" y="392">Chicken shawarma</text>
+    <text class="title" x="486" y="392" text-anchor="start" direction="rtl" data-ar>شاورما دجاج</text>
+    {apps.map((a, i) => (
+      <g data-price>
+        <path class="rule" d={`M134 ${412 + i * 42}H486`} />
+        <text class="name" x="134" y={440 + i * 42}>{a.name}</text>
+        <text class="ok" x="486" y={440 + i * 42} text-anchor="end">Verified price</text>
+      </g>
+    ))}
+  </g>
+</svg>
+<style>
+  svg { width: 100%; height: auto; overflow: visible; }
+  text { font: 500 16.5px var(--body); fill: var(--ink); }
+  .phone { fill: var(--ground-raised); stroke: var(--line); stroke-width: 1.5; }
+  .app { font: 600 18px var(--display); }
+  .row { fill: var(--ground); }
+  .bar { fill: var(--ink-soft); opacity: 0.45; }
+  .tick { stroke: var(--accent); stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .flag circle { fill: none; stroke: var(--held); stroke-width: 2; }
+  .flag path { stroke: var(--held); stroke-width: 2.2; stroke-linecap: round; }
+  .bad .row { fill: none; stroke: var(--held); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .held { fill: var(--held); font-weight: 600; }
+  .scan { fill: var(--accent); opacity: 0; }
+  .hot { fill: var(--lit); }
+  .dish { fill: var(--ground-deep); font-weight: 600; }
+  :global([data-theme='light']) .dish { fill: #fff; }
+  .link { fill: none; stroke: var(--lit); stroke-width: 2; stroke-dasharray: 1; }
+  .card { fill: var(--ground-raised); stroke: var(--accent); stroke-width: 2; }
+  .title { font: 600 20px var(--display); }
+  .rule { stroke: var(--line); }
+  .ok { fill: var(--accent); font-weight: 600; }
+</style>

@@ -1,0 +1,124 @@
+---
+import { profile } from '../content/profile.ts';
+import { buildIndex } from '../lib/build-index.ts';
+import { search } from '../lib/search.ts';
+import { url } from '../lib/url.ts';
+const example = 'answering questions from documents';
+const index = buildIndex();
+const hits = search(index, example, 3);
+const suggestions = ['Arabic search', 'RAG', 'Automated testing', 'Computer vision'];
+---
+<section class="hero" id="top">
+  <canvas aria-hidden="true"></canvas>
+  <div class="grid wrap">
+    <div class="intro">
+      <h1><span class="line"><span>Ahmed</span></span>{' '}<span class="line"><span>Ashraf</span></span></h1>
+      <p class="role">{profile.title}</p>
+      <p class="lead soft">{profile.intro}</p>
+      <div class="cta">
+        <a class="btn btn-main" href="#work" data-magnet>View projects</a>
+        <a class="btn" href={url(profile.cvFile)} download>Download CV</a>
+        <a class="btn" href="#contact">Contact me</a>
+      </div>
+      <p class="social"><a class="link" href={profile.github}>GitHub</a><a class="link" href={profile.linkedin}>LinkedIn</a></p>
+    </div>
+    <div class="ask" data-ask data-base={url('')}>
+      <div class="slot" data-slot></div>
+      <form role="search">
+        <label for="q">Search my work</label>
+        <div class="box">
+          <input id="q" type="search" autocomplete="off" enterkeyhint="search" maxlength="120" value={example} />
+          <button class="btn btn-main" type="submit">Search</button>
+        </div>
+      </form>
+      <div class="chips" aria-label="Example searches" role="group">
+        {suggestions.map((s) => <button type="button" data-q>{s}</button>)}
+      </div>
+      <p class="visually-hidden status" role="status" data-status></p>
+      <ol class="results">
+        {hits.map((hit, i) => {
+          const doc = index.docs[hit.doc];
+          return (
+            <li style={`--i:${i}`}><a href={url(doc.href)}>
+              <span class="rank" data-rank>{i + 1}</span>
+              <span class="what"><strong data-title>{doc.title}</strong><span data-text>{doc.text}</span></span>
+              <span class="score" title="Cosine similarity to your search" data-score>{hit.score.toFixed(2)}</span>
+            </a></li>
+          );
+        })}
+      </ol>
+      <template><li><a><span class="rank" data-rank></span><span class="what"><strong data-title></strong><span data-text></span></span><span class="score" title="Cosine similarity to your search" data-score></span></a></li></template>
+      <p class="how">Each point is a fact about my <span class="k p">projects</span>, <span class="k e">experience</span> or <span class="k l">learning</span>, placed near similar ones. Search ranks them by cosine similarity, in your browser.</p>
+    </div>
+  </div>
+  <p class="tip" data-tip hidden aria-hidden="true"><strong></strong><span></span></p>
+</section>
+<script>
+  import '../scripts/ask.ts';
+
+  // The main button leans toward a nearby pointer.
+  if (matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+    document.querySelectorAll<HTMLElement>('[data-magnet]').forEach((el) => {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.translate = `${(e.clientX - r.left - r.width / 2) * 0.12}px ${(e.clientY - r.top - r.height / 2) * 0.22}px`;
+      });
+      el.addEventListener('pointerleave', () => { el.style.translate = ''; });
+    });
+  }
+</script>
+<style>
+  .hero { position: relative; isolation: isolate; overflow: clip; padding-top: var(--header); background: radial-gradient(60rem 42rem at 78% 30%, color-mix(in srgb, var(--ground-raised) 90%, transparent), transparent 70%), var(--ground); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; touch-action: pan-y; }
+  .grid { position: relative; z-index: 1; display: grid; gap: 2rem; padding-block: clamp(2rem, 6vh, 4rem) 3rem; pointer-events: none; }
+  .grid :global(a), .grid :global(button), form, .results { pointer-events: auto; }
+
+  h1 { font-size: var(--t-hero); font-weight: 700; line-height: 0.94; letter-spacing: -0.05em; margin-inline-start: -0.04em; }
+  .line { display: block; overflow: clip; overflow-clip-margin: 0.1em; padding-bottom: 0.06em; }
+  .line > span { display: block; animation: up 0.95s var(--ease) both; }
+  .line + .line > span { animation-delay: 0.09s; }
+  @keyframes up { from { transform: translateY(105%); } }
+  .role { font: 500 var(--t-2) / 1.25 var(--display); letter-spacing: -0.015em; margin-top: 1.4rem; }
+  .lead { max-width: 46ch; margin-top: 0.9rem; font-size: var(--t-3); line-height: 1.5; }
+  .cta { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; }
+  [data-magnet] { transition: translate 0.35s var(--ease), background-color 0.25s, border-color 0.25s; }
+  .social { display: flex; gap: 1.6rem; margin-top: 1.2rem; }
+  .social a { padding-block: 0.4rem; }
+
+  .ask { display: flex; flex-direction: column; min-width: 0; }
+  .slot { height: 19rem; }
+  label { display: block; font-weight: 600; margin-bottom: 0.45rem; }
+  .box { display: flex; gap: 0.4rem; padding: 0.35rem; background: color-mix(in srgb, var(--ground-raised) 88%, transparent); border: 1.5px solid var(--line); border-radius: 14px; transition: border-color 0.25s; }
+  .box:focus-within { border-color: var(--accent); }
+  input { flex: 1; min-width: 0; background: none; border: 0; padding: 0.5rem 0.8rem; }
+  input:focus { outline: none; }
+  input::-webkit-search-cancel-button { display: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0 1.2rem; margin-top: 0.3rem; }
+  .chips button { background: none; border: 0; padding: 0.55rem 0; color: var(--ink-soft); font-size: var(--t-small); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.3em; transition: color 0.2s, text-decoration-color 0.2s; }
+  .chips button:hover { color: var(--accent); text-decoration-color: currentColor; }
+  .status:not(.visually-hidden) { padding-block: 0.8rem; }
+  .results { min-height: 13.4rem; margin-top: 0.4rem; }
+  .results :global(li) { animation: row 0.45s var(--ease) both; animation-delay: calc(var(--i) * 55ms); }
+  @keyframes row { from { opacity: 0; transform: translateX(-0.8rem); } }
+  .results :global(a) { display: grid; grid-template-columns: 1.4rem 1fr auto; gap: 0.7rem; align-items: baseline; padding: 0.6rem 0.8rem; margin-inline: -0.8rem; min-height: 4.2rem; border-radius: 10px; text-decoration: none; transition: background-color 0.2s; }
+  .results :global(a:hover) { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .results :global(.rank) { font: 600 1rem var(--display); color: var(--lit); }
+  .results :global(.what) { min-width: 0; }
+  .results :global(strong) { display: block; font-weight: 600; line-height: 1.35; }
+  .results :global(.what > span) { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; color: var(--ink-soft); font-size: var(--t-small); }
+  .results :global(.score) { font-variant-numeric: tabular-nums; color: var(--ink-soft); font-size: var(--t-small); }
+  .how { color: var(--ink-soft); font-size: var(--t-small); max-width: 60ch; }
+  .k { color: var(--ink); white-space: nowrap; }
+  .k::before { content: ''; display: inline-block; width: 0.6rem; height: 0.6rem; margin-inline-end: 0.3rem; border-radius: 50%; background: var(--c-project); }
+  .k.e::before { background: var(--c-experience); }
+  .k.l::before { background: var(--c-learning); }
+  .tip { position: absolute; z-index: 3; top: 0; left: 0; width: max-content; max-width: min(20rem, 80vw); padding: 0.7rem 0.9rem; background: var(--ground-deep); border: 1px solid var(--line); border-radius: 10px; font-size: var(--t-small); line-height: 1.4; pointer-events: none; }
+  .tip strong, .tip span { display: block; }
+  .tip span { color: var(--ink-soft); }
+
+  @media (min-width: 62rem) {
+    h1 { font-size: min(var(--t-hero), 19svh); }
+    .grid { padding-block: clamp(1rem, 3vh, 3rem); grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 6rem); min-height: calc(100svh - var(--header)); align-items: center; }
+    .slot { height: clamp(9rem, 34svh, 26rem); }
+  }
+</style>

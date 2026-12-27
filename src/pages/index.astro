@@ -1,0 +1,33 @@
+---
+import About from '../components/About.astro';
+import Contact from '../components/Contact.astro';
+import Credentials from '../components/Credentials.astro';
+import Experience from '../components/Experience.astro';
+import Hero from '../components/Hero.astro';
+import Skills from '../components/Skills.astro';
+import Work from '../components/Work.astro';
+import { profile } from '../content/profile.ts';
+import Base from '../layouts/Base.astro';
+const home = new URL(import.meta.env.BASE_URL, Astro.site).href;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: home,
+  mainEntity: {
+    '@type': 'Person',
+    name: profile.name,
+    jobTitle: 'AI Engineer',
+    description: profile.intro,
+    url: home,
+    address: { '@type': 'PostalAddress', addressLocality: 'Cairo', addressCountry: 'EG' },
+    worksFor: { '@type': 'Organization', name: 'Technology Innovations' },
+    alumniOf: { '@type': 'CollegeOrUniversity', name: 'Arab Open University' },
+    knowsLanguage: ['ar', 'en', 'de'],
+    knowsAbout: ['Artificial intelligence', 'Retrieval-augmented generation', 'Machine learning', 'Backend development', 'ASP.NET Core', 'Flutter'],
+    sameAs: [profile.github, profile.linkedin],
+  },
+};
+---
+<Base title="Ahmed Ashraf, AI Engineer and Software Engineer in Cairo" description="AI engineer with a backend foundation. I build AI products end to end: retrieval and LLM features, data pipelines, APIs, and Flutter apps in Arabic and English." schema={schema} translated>
+  <Hero /><Work /><About /><Experience /><Skills /><Credentials /><Contact />
+</Base>

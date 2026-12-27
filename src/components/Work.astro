@@ -1,0 +1,141 @@
+---
+import { projects, smallProjects } from '../content/projects.ts';
+import { url } from '../lib/url.ts';
+import Figure from './Figure.astro';
+const [lead, ...rest] = projects;
+const steps = [
+  ['Capture', 'An in-house Android automation reads each app’s menu. If a run fails, a supervisor restarts it.'],
+  ['Validate', 'The backend checks every run before release. Anything that fails is held back, and nothing is deleted because one run missed it.'],
+  ['Match', 'The same dish, written three ways in two languages, becomes one meal.'],
+  ['Publish', 'Customers compare verified prices in Arabic or English.'],
+];
+---
+<section id="work" aria-labelledby="work-h">
+  <div class="scene" data-pipeline>
+    <div class="pin wrap">
+      <div class="copy">
+        <h2 id="work-h">Three apps, one dish, one honest price</h2>
+        <p class="soft">{lead.title}, my current work at {lead.context}. {lead.summary}</p>
+        <div class="stepper">
+          <span class="rail" aria-hidden="true"><span data-fill></span></span>
+          <ol class="steps">
+          {steps.map(([name, text], i) => <li data-step class:list={[{ on: i === 0 }]}><h3>{name}</h3><div class="more-text"><p>{text}</p></div></li>)}
+          </ol>
+        </div>
+        <a class="btn btn-main" href={url(`work/${lead.slug}/`)}>Read the PACIP case study</a>
+      </div>
+      <div class="art"><Figure name="pacip" /></div>
+    </div>
+  </div>
+
+  <div class="wrap more">
+    <h2 class="rise">More projects</h2>
+    <div class="tiles">
+      {rest.map((p) => (
+        <article class:list={['tile', p.figure]}>
+          <div class="fig"><Figure name={p.figure} /></div>
+          <div class="txt">
+            <h3><a href={url(`work/${p.slug}/`)}>{p.title}</a></h3>
+            <p class="soft">{p.summary}</p>
+            <p class="stack">{p.stack.slice(0, 5).map((s) => <span>{s}</span>)}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="also" id="also-built">
+      <h3>Also built</h3>
+      <div>
+        {smallProjects.map((p) => (
+          <details>
+            <summary><span class="nm">{p.title}</span><span class="soft">{p.summary}</span></summary>
+            <div class="in">
+              <ul>{p.details.map((d) => <li>{d}</li>)}</ul>
+              <p class="stack">{p.stack.map((s) => <span>{s}</span>)}</p>
+              {p.links.map((l) => <a class="link" href={l.href}>{l.label}</a>)}
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+<script>import '../scripts/pipeline.ts';</script>
+<style>
+  .scene { background: var(--ground-deep); }
+  .pin { display: grid; gap: 2rem; padding-block: clamp(3.5rem, 8vw, 6rem); align-items: center; }
+  .copy > p { margin-block: 1rem 1.6rem; max-width: 48ch; }
+  .stepper { position: relative; margin-bottom: 1.8rem; }
+  .steps { position: relative; padding-inline-start: 1.6rem; display: grid; gap: 1rem; }
+  .rail { position: absolute; inset-block: 0.5rem; inset-inline-start: 0; width: 3px; border-radius: 2px; background: var(--line); }
+  .rail span { display: block; height: 100%; background: var(--accent); border-radius: inherit; transform-origin: 50% 0; }
+  .steps h3 { font-size: var(--t-3); }
+  .steps p { color: var(--ink-soft); max-width: 46ch; }
+  .steps li { transition: opacity 0.35s; }
+  .art { max-width: 40rem; width: 100%; margin-inline: auto; }
+
+  .scene.live { height: 330vh; }
+  .scene.live .pin { position: sticky; top: 0; min-height: 100svh; padding-block: calc(var(--header) + 1rem) 1.5rem; }
+  .scene.live .steps { gap: 0.7rem; }
+  .scene.live .steps li:not(.on) h3 { color: var(--ink-soft); }
+  .more-text { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.45s var(--ease), opacity 0.35s; }
+  .more-text p { overflow: hidden; }
+  .copy h2 { font-size: min(clamp(2.1rem, 1.3rem + 2.6vw, 3.6rem), 6.4svh); }
+
+  @media (min-width: 62rem) {
+    .pin { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(2rem, 6vw, 7rem); }
+    .scene.live .stepper { min-height: 14rem; }
+    .scene.live .copy > p { margin-block: 0.7rem 1.1rem; }
+    .scene.live li:not(.on) .more-text { grid-template-rows: 0fr; opacity: 0; }
+    .art :global(svg) { max-height: calc(100svh - var(--header) - 3rem); }
+  }
+  /* On small screens the drawing leads and only the current step is shown. */
+  @media (max-width: 61.99rem) {
+    .scene.live .pin { grid-template-rows: auto 1fr; align-content: start; gap: 1rem; }
+    .scene.live .copy h2 { font-size: 1.75rem; }
+    .scene.live .copy { display: contents; }
+    .scene.live .copy > h2 { order: 0; }
+    .scene.live .copy > p { display: none; }
+    .scene.live .art { order: 1; max-width: min(100%, 44svh); }
+    .scene.live .stepper { order: 2; margin: 0; align-self: start; }
+    .scene.live .steps { display: block; min-height: 9.5rem; }
+    .scene.live .steps li { position: absolute; inset-inline: 1.6rem 0; top: 0; }
+    .scene.live .steps li:not(.on) { opacity: 0; }
+    .scene.live .btn { order: 3; justify-self: start; }
+  }
+
+  .more { padding-block: var(--section) 0; }
+  .tiles { display: grid; gap: clamp(1rem, 2vw, 1.75rem); margin-top: clamp(2rem, 4vw, 3.5rem); }
+  .tile { position: relative; display: grid; grid-template-rows: 1fr auto; background: var(--ground-raised); border-radius: 20px; overflow: clip; transition: translate 0.45s var(--ease); }
+  .fig { display: grid; place-items: center; padding: clamp(1.4rem, 3vw, 2.6rem) clamp(1.2rem, 3vw, 2.6rem) 0; min-height: 15rem; }
+  .txt { padding: clamp(1.4rem, 3vw, 2.2rem); display: grid; gap: 0.7rem; }
+  .txt a { text-decoration: none; }
+  .txt a::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+  .txt a::before { content: ''; position: absolute; inset: 0; border-radius: 20px; border: 2px solid var(--accent); opacity: 0; transition: opacity 0.25s; pointer-events: none; }
+  .tile:hover { translate: 0 -6px; }
+  .tile:hover .txt a::before, .txt a:focus-visible::before { opacity: 1; }
+  .txt a:focus-visible { outline: none; }
+  @media (min-width: 62rem) {
+    .tiles { grid-template-columns: repeat(12, 1fr); }
+    .tile:nth-child(1), .tile:nth-child(4) { grid-column: span 7; }
+    .tile:nth-child(2), .tile:nth-child(3) { grid-column: span 5; }
+  }
+
+  .also { display: grid; gap: 1rem 3rem; padding-top: clamp(3rem, 6vw, 5rem); scroll-margin-top: var(--header); }
+  details { border-top: 1px solid var(--line); }
+  details:last-child { border-bottom: 1px solid var(--line); }
+  summary { display: grid; gap: 0.1rem 2rem; padding-block: 1.1rem; cursor: pointer; list-style: none; position: relative; padding-inline-end: 2.5rem; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before, summary::after { content: ''; position: absolute; inset-inline-end: 0.4rem; top: 1.9rem; width: 14px; height: 2px; background: var(--accent); transition: rotate 0.3s var(--ease); }
+  summary::after { rotate: 90deg; }
+  details[open] summary::after { rotate: 0deg; }
+  .nm { font: 600 var(--t-3) / 1.4 var(--display); transition: color 0.2s; }
+  summary:hover .nm { text-decoration: underline; text-underline-offset: 0.25em; }
+  .in { padding-bottom: 1.5rem; display: grid; gap: 0.8rem; justify-items: start; }
+  .in ul { list-style: disc; padding-inline-start: 1.2rem; }
+  @media (min-width: 62rem) {
+    .also { grid-template-columns: 1fr 2.4fr; }
+    summary { grid-template-columns: 18rem 1fr; align-items: baseline; }
+    .in { padding-inline-start: 20rem; }
+  }
+</style>

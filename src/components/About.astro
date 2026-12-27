@@ -1,0 +1,28 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../assets/portrait.png';
+import { profile } from '../content/profile.ts';
+---
+<section id="about" class="section wrap" aria-labelledby="about-h">
+  <div class="photo"><Image src={portrait} alt="Portrait of Ahmed Ashraf in a black suit" widths={[360, 560, 760, 1024]} sizes="(min-width: 62rem) 40vw, 92vw" quality={72} /></div>
+  <div class="text">
+    <h2 id="about-h" class="rise">Where did the data come from, and what if it’s wrong?</h2>
+    {profile.about.map((p) => <p>{p}</p>)}
+    <dl>{profile.languages.map((l) => <div><dt>{l.name}</dt><dd>{l.level}</dd></div>)}</dl>
+  </div>
+</section>
+<style>
+  section { display: grid; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  /* The studio backdrop is near black, so screening it onto dark grey lets the
+     figure stand in a soft panel instead of a black box. */
+  .photo { background: #1c1c1c; border-radius: 20px; overflow: clip; }
+  .photo :global(img) { width: 100%; mix-blend-mode: screen; }
+  .text { display: grid; gap: 1.1rem; }
+  h2 { font-size: clamp(2rem, 1.3rem + 2.6vw, 3.5rem); margin-bottom: 0.5rem; }
+  .text > p { max-width: 60ch; }
+  .text > p:first-of-type { font-size: var(--t-3); line-height: 1.5; }
+  dl { display: flex; flex-wrap: wrap; gap: 0.8rem 2.5rem; margin-top: 0.8rem; }
+  dt { font: 600 1.05rem var(--display); }
+  dd { color: var(--ink-soft); }
+  @media (min-width: 62rem) { section { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); } }
+</style>

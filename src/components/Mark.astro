@@ -1,0 +1,20 @@
+---
+/**
+ * The monogram. Ahmed and Ashraf both start with alif in Arabic, a single
+ * upright stroke. Two alifs lean together to make a Latin A, and the hamza
+ * that sits on them becomes its crossbar.
+ */
+interface Props { size?: number }
+const { size = 34 } = Astro.props;
+---
+<svg class="mark" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+  <path class="l" d="M5 27 13.6 5" /><path class="r" d="M27 27 18.4 5" /><circle cx="16" cy="21" r="2.9" />
+</svg>
+<style>
+  .mark { overflow: visible; }
+  path { stroke: currentColor; stroke-width: 4.4; stroke-linecap: round; fill: none; transition: transform 0.45s var(--ease); transform-origin: 50% 85%; }
+  circle { fill: var(--accent); transition: transform 0.45s var(--ease); }
+  :global(a:hover) > .mark .l { transform: rotate(-5deg); }
+  :global(a:hover) > .mark .r { transform: rotate(5deg); }
+  :global(a:hover) > .mark circle { transform: translateY(-5px); }
+</style>
